@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Repos de GitHub</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+<h1>Buscar Repositorios de GitHub</h1>
+
+<div>
+  <label>Nombre de usuario de GitHub:</label>
+  <input type="text" id="username" placeholder="Ejemplo: Guille">
+  <button id="searchBtn">Buscar</button>
+</div>
+
+<div>
+  <table id="reposTable" border="1" style="margin-top:10px; display:none;">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estrellas</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+$(document).ready(function(){
+  $("#searchBtn").click(function(){
+    let username = $("#username").val().trim();
+    if(username === ""){
+      alert("Introduce un nombre de usuario");
+      return;
+    }
+
+    $.get(`https://api.github.com/users/${username}/repos`, function(data){
+      let tableBody = $("#reposTable tbody");
+      tableBody.empty();
+
+      if(data.length === 0){
+        tableBody.html("<tr><td colspan='3'>No se encontraron repositorios.</td></tr>");
+      } else {
+        let filas = data.map(repo => `
+          <tr>
+            <td><a href="${repo.html_url}" target="_blank">${repo.name}</a></td>
+            <td>${repo.description || "Sin descripción"}</td>
+            <td>${repo.stargazers_count}</td>
+          </tr>
+        `).join("");
+        tableBody.html(filas);
+      }
+
+      $("#reposTable").show();
+    }).fail(function(){
+      alert("Usuario no encontrado");
+      $("#reposTable").hide();
+    });
+  });
+});
+</script>
+
+</body>
+</html>
+
